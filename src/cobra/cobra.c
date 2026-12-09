@@ -5,6 +5,7 @@
     void inicializarCobra(Cobra *cobra) {
         cobra->inicio = NULL;
         cobra->fim = NULL;
+        // A CABEÇA COMEÇA NO INÍCIO DA LISTA
         cobra->cabeca = 0;
     }
 
@@ -54,6 +55,7 @@
 
     
 
+// MOVE A CABEÇA PARA A NOVA POSIÇÃO E, SE NECESSÁRIO, AUMENTA O CORPO
 void moverCobra(Cobra *cobra, int novaX, int novaY, int crescer) {
 
     if (cobra->inicio == NULL) {
@@ -62,6 +64,7 @@ void moverCobra(Cobra *cobra, int novaX, int novaY, int crescer) {
 
     if (crescer == 1) {
 
+        // AO CRESCER, CRIA UM NÓ NOVO NA CABEÇA E MANTÉM A CAUDA
         No *novoNo = malloc(sizeof(No));
 
         if (novoNo == NULL) {
@@ -92,6 +95,7 @@ void moverCobra(Cobra *cobra, int novaX, int novaY, int crescer) {
 
     if (cobra->inicio == cobra->fim) {
 
+        // COM APENAS UM SEGMENTO, BASTA ATUALIZAR SUA POSIÇÃO
         cobra->inicio->cord_x = novaX;
         cobra->inicio->cord_y = novaY;
 
@@ -100,6 +104,7 @@ void moverCobra(Cobra *cobra, int novaX, int novaY, int crescer) {
 
     if (cobra->cabeca == 0) {
 
+        // REAPROVEITA O ÚLTIMO NÓ COMO NOVA CABEÇA NO INÍCIO DA LISTA
         No *cauda = cobra->fim;
 
         cobra->fim = cauda->ant;
@@ -115,6 +120,7 @@ void moverCobra(Cobra *cobra, int novaX, int novaY, int crescer) {
 
     } else {
 
+        // SE A CABEÇA ATIVA ESTÁ NO FIM, REAPROVEITA O PRIMEIRO NÓ
         No *cauda = cobra->inicio;
 
         cobra->inicio = cauda->prox;
@@ -130,19 +136,6 @@ void moverCobra(Cobra *cobra, int novaX, int novaY, int crescer) {
     }
 }
 
-
-
-
-// FUNCAO DE TESTE    
-void imprimirCobra(Cobra *cobra) {
-    No *atual = cobra->inicio;
-
-    while (atual != NULL) {
-        printf("Posição: (%d, %d)\n", atual->cord_x, atual->cord_y);
-
-        atual = atual->prox;
-    }
-}
 
 void inverterCabeca(Cobra *cobra) {
     // ALTERNA QUAL EXTREMIDADE DA COBRA REPRESENTA A CABECA

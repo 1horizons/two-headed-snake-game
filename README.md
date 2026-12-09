@@ -13,10 +13,10 @@ O jogo possui duas extremidades que podem assumir o papel de cabeça ativa. A in
 - [x] Movimentação da cobra pelas duas extremidades.
 - [x] Crescimento da cobra.
 - [x] Inversão da cabeça ativa e da direção.
-- [ ] Construção e renderização do tabuleiro.
-- [ ] Sistema de geração e coleta de frutas.
-- [ ] Detecção de colisões.
-- [ ] Implementação do loop principal do jogo.
+- [x] Construção e renderização do tabuleiro.
+- [x] Sistema de geração e coleta de frutas.
+- [x] Detecção de colisões.
+- [x] Implementação do loop principal do jogo.
 
 ## 🛠️ Ferramentas e linguagem.
 

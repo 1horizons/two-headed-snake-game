@@ -8,6 +8,7 @@
 #define ENABLE_VIRTUAL_TERMINAL_PROCESSING 0x0004
 #endif
 
+// TROCA A DIREÇÃO ATUAL PELA DIREÇÃO OPOSTA
 void inverterDirecao(Jogo *jogo) {
     switch (jogo->direcaoAtual) {
         case CIMA:
@@ -28,11 +29,12 @@ void inverterDirecao(Jogo *jogo) {
 }
 
 void comerFrutaEspecial(Jogo *jogo) {
-    // AO COMER A FRUTA ESPECIAL, A COBRA INVERTE A CABEÇA
+    // A FRUTA ESPECIAL TROCA A PONTA ATIVA E INVERTE O MOVIMENTO
     inverterCabeca(&jogo->cobra);
     inverterDirecao(jogo);
 }
 
+// CRIA O TABULEIRO VAZIO E MARCA SUAS BORDAS COMO PAREDES
 void inicializarTabuleiro(Jogo *jogo) {
     // CRIA UM LOOP QUE INICIALIZA O TABULEIRO E AS PAREDES COM LOGICA CONDICIONAL
     for (int i = 0; i < ALTURA; i++) {
@@ -73,6 +75,7 @@ void desenharCobra(Jogo *jogo) {
 
     while (atual != NULL) {
 
+        // A CABEÇA É MOSTRADA EM MAIÚSCULA PARA DIFERENCIÁ-LA DO CORPO
         if ((jogo->cobra.cabeca == 0 && atual == jogo->cobra.inicio) ||
             (jogo->cobra.cabeca == 1 && atual == jogo->cobra.fim)) {
 
@@ -86,6 +89,7 @@ void desenharCobra(Jogo *jogo) {
     }
 }
 
+// ESCOLHE UMA POSIÇÃO VAZIA PARA A FRUTA COMUM
 void gerarFruta(Jogo *jogo) {
     int ocupada;
     No *atual;
@@ -101,12 +105,17 @@ void gerarFruta(Jogo *jogo) {
         while (atual != NULL) {
             if (atual->cord_x == jogo->frutaX &&
                 atual->cord_y == jogo->frutaY) {
-
                 ocupada = 1;
                 break;
             }
 
             atual = atual->prox;
+        }
+
+        if (jogo->frutaEspecialAtiva == 1 &&
+            jogo->frutaX == jogo->frutaEspecialX &&
+            jogo->frutaY == jogo->frutaEspecialY) {
+            ocupada = 1;
         }
 
     } while (ocupada == 1);
@@ -117,12 +126,12 @@ void desenharFruta(Jogo *jogo){
 }
 
 void renderizarJogo(Jogo *jogo) {
-
+    // REDESENHA A TELA A PARTIR DO TABULEIRO E DAS POSIÇÕES ATUAIS
     atualizarTabuleiro(jogo);
     desenharCobra(jogo);
     desenharFruta(jogo);
+    desenharFrutaEspecial(jogo);
     imprimirTabuleiro(jogo);
-
 }
 
 int verificarFruta(Jogo *jogo, int novaX, int novaY) {
@@ -134,12 +143,14 @@ int verificarFruta(Jogo *jogo, int novaX, int novaY) {
 }
 
 
+
 void movimentarJogo(Jogo *jogo) {
 
     if (jogo->cobra.inicio == NULL) {
         return;
     }
 
+    // IDENTIFICA QUAL PONTA DA LISTA ESTÁ FUNCIONANDO COMO CABEÇA
     No *cabecaAtiva;
 
     if (jogo->cobra.cabeca == 0) {
@@ -172,7 +183,9 @@ void movimentarJogo(Jogo *jogo) {
             return;
     }
 
+    // VERIFICA O QUE HÁ NA PRÓXIMA POSIÇÃO ANTES DE MOVER A COBRA
     int crescer = verificarFruta(jogo, novaX, novaY);
+    int especial = verificarFrutaEspecial(jogo, novaX, novaY);
 
     if (verificarColisao(jogo, novaX, novaY, crescer)) {
         jogo->gameOver = 1;
@@ -181,20 +194,30 @@ void movimentarJogo(Jogo *jogo) {
 
     moverCobra(&jogo->cobra, novaX, novaY, crescer);
 
+    // AO COMER A FRUTA COMUM, AUMENTA A PONTUAÇÃO E GERA OUTRA
     if (crescer == 1) {
         jogo->pontuacao++;
         gerarFruta(jogo);
+    }
+
+    if (especial == 1) {
+        // A FRUTA ESPECIAL É CONSUMIDA E INVERTE A CABEÇA E A DIREÇÃO
+        jogo->frutaEspecialAtiva = 0;
+        comerFrutaEspecial(jogo);
     }
 }
 
 
 
+
 int verificarColisao(Jogo *jogo, int novaX, int novaY, int crescer) {
+    // A BORDA DO TABULEIRO É TRATADA COMO UMA COLISÃO
     if (novaX <= 0 || novaX >= LARGURA - 1 ||
         novaY <= 0 || novaY >= ALTURA - 1) {
         return 1;
     }
 
+    // A CAUDA PODE SER OCUPADA NO MESMO TURNO SE NÃO HOUVER CRESCIMENTO
     No *cauda;
     if (jogo->cobra.cabeca == 0) {
         cauda = jogo->cobra.fim;
@@ -220,6 +243,7 @@ int verificarColisao(Jogo *jogo, int novaX, int novaY, int crescer) {
 
 void inicializarJogo(Jogo *jogo) {
 
+    // MONTA A COBRA INICIAL E DEFINE OS VALORES INICIAIS DA PARTIDA
     inicializarCobra(&jogo->cobra);
 
     inserirSegmento(&jogo->cobra, 15, 10);
@@ -229,14 +253,17 @@ void inicializarJogo(Jogo *jogo) {
     jogo->direcaoAtual = ESQUERDA;
     jogo->gameOver = 0;
     jogo->pontuacao = 0;
+    jogo->frutaEspecialAtiva = 0;
 
     inicializarTabuleiro(jogo);
 
     gerarFruta(jogo);
+    gerarFrutaEspecial(jogo);
 }
 
 void atualizarDirecao(Jogo *jogo, char tecla) {
 
+    // IGNORA MOVIMENTOS QUE FARIAM A COBRA VOLTAR DIRETAMENTE SOBRE SI
     switch (tecla) {
 
         case 'w':
@@ -271,6 +298,7 @@ void atualizarDirecao(Jogo *jogo, char tecla) {
 
 void lerTeclado(Jogo *jogo) {
 
+    // LÊ UMA TECLA SOMENTE QUANDO HÁ UMA ENTRADA DISPONÍVEL
     if (_kbhit()) {
         char tecla = _getch();
 
@@ -282,6 +310,7 @@ void lerTeclado(Jogo *jogo) {
 
 void executarJogo(Jogo *jogo) {
 
+    // HABILITA O USO DE SEQUÊNCIAS ANSI PARA LIMPAR E POSICIONAR O CURSOR
     HANDLE console = GetStdHandle(STD_OUTPUT_HANDLE);
     DWORD modo;
 
@@ -292,6 +321,7 @@ void executarJogo(Jogo *jogo) {
     printf("\033[2J");
     printf("\033[H");
 
+    // REPETE LEITURA, MOVIMENTO E DESENHO ATÉ A PARTIDA TERMINAR
     while (jogo->gameOver == 0) {
 
         lerTeclado(jogo);
@@ -312,20 +342,75 @@ void executarJogo(Jogo *jogo) {
         Sleep(150);
     }
 
+    // MOSTRA O RESULTADO E ESPERA ENTER PARA ENCERRAR
     printf("\033[2J");
     printf("\033[H");
 
-    printf("================================\n");
-    printf("           GAME OVER            \n");
-    printf("================================\n");
-    printf("\n");
-    printf("       Pontuacao: %d\n", jogo->pontuacao);
-    printf("\n");
-    printf("    Pressione ENTER para sair\n");
+    printf("+--------------------------------------------------+\n");
+    printf("|                     GAME OVER                    |\n");
+    printf("|                                                  |\n");
+    printf("|                  .------------.                  |\n");
+    printf("|                  |  x      x  |                  |\n");
+    printf("|                  |     ____   |                  |\n");
+    printf("|                  '------------'                  |\n");
+    printf("|                                                  |\n");
+    printf("|                 PONTUACAO: %-3d                   |\n", jogo->pontuacao);
+    printf("|                                                  |\n");
+    printf("|             PRESSIONE ENTER PARA SAIR            |\n");
+    printf("+--------------------------------------------------+\n");
 
     int tecla;
 
     do {
         tecla = _getch();
     } while (tecla != 13);
+}
+
+void gerarFrutaEspecial(Jogo *jogo) {
+    // GERA A FRUTA ESPECIAL EM UMA POSIÇÃO LIVRE E DIFERENTE DA FRUTA COMUM
+    int ocupada;
+    No *atual;
+
+    do {
+        ocupada = 0;
+
+        jogo->frutaEspecialX = 1 + rand() % (LARGURA - 2);
+        jogo->frutaEspecialY = 1 + rand() % (ALTURA - 2);
+
+        atual = jogo->cobra.inicio;
+
+        while (atual != NULL) {
+            if (atual->cord_x == jogo->frutaEspecialX &&
+                atual->cord_y == jogo->frutaEspecialY) {
+                ocupada = 1;
+                break;
+            }
+
+            atual = atual->prox;
+        }
+
+        if (jogo->frutaEspecialX == jogo->frutaX &&
+            jogo->frutaEspecialY == jogo->frutaY) {
+            ocupada = 1;
+        }
+
+    } while (ocupada == 1);
+
+    jogo->frutaEspecialAtiva = 1;
+}
+
+void desenharFrutaEspecial(Jogo *jogo) {
+    if (jogo->frutaEspecialAtiva == 1) {
+        jogo->tabuleiroVisivel[jogo->frutaEspecialY][jogo->frutaEspecialX] = '$';
+    }
+}
+
+int verificarFrutaEspecial(Jogo *jogo, int novaX, int novaY) {
+    if (jogo->frutaEspecialAtiva == 1 &&
+        novaX == jogo->frutaEspecialX &&
+        novaY == jogo->frutaEspecialY) {
+        return 1;
+    }
+
+    return 0;
 }
