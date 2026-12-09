@@ -23,8 +23,7 @@ typedef struct {
 void inicializarCobra(Cobra *cobra);
 void inserirSegmento(Cobra *cobra, int cord_x, int cord_y);
 void liberarCobra(Cobra *cobra);
-void moverCobra(Cobra *cobra, int direcao);
+void moverCobra(Cobra *cobra, int novaX, int novaY, int crescer);
 void imprimirCobra(Cobra *cobra);
-void crescerCobra(Cobra *cobra, int cord_x, int cord_y);
 void inverterCabeca(Cobra *cobra);
 #endif

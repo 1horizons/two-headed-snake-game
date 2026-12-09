@@ -49,89 +49,89 @@
         // REINICIALIZA OS PONTEIROS DA COBRA PARA NULL
         cobra->inicio = NULL;
         cobra->fim = NULL;
+        cobra->cabeca = 0;
     }
 
-    void moverCobra(Cobra *cobra, int direcao) {
-        // VERIFICA SE A COBRA POSSUI SEGMENTOS PARA MOVER
-        
-        if (cobra->inicio == NULL) {
-            printf("A cobra nao possui segmentos para mover\n");
-            return;
-        }
-
-        // DETERMINA QUAL É A CABEÇA ATIVA DA COBRA (INÍCIO OU FIM) COM BASE NO VALOR DE CABEÇA
-        No *cabecaAtiva;
-
-        if (cobra->cabeca == 0) {
-            cabecaAtiva = cobra->inicio;
-        } else {
-            cabecaAtiva = cobra->fim;
-        }
-
-        // CALCULA AS NOVAS COORDENADAS DA CABEÇA COM BASE NA DIREÇÃO
-        int novaX = cabecaAtiva->cord_x;
-        int novaY = cabecaAtiva->cord_y;
-
-        switch (direcao) {
-            case CIMA:
-                novaY--;
-                break;
-            case BAIXO:
-                novaY++;
-                break;
-            case ESQUERDA:
-                novaX--;
-                break;
-            case DIREITA:
-                novaX++;
-                break;    
-            default:
-                printf("Direcao invalida\n");
-                return;
-        }
-
-        
-        if (cobra->inicio == cobra->fim) {
-            // SE A COBRA POSSUI APENAS UM SEGMENTO, ATUALIZA AS COORDENADAS DA CABEÇA
-            cabecaAtiva->cord_x = novaX;
-            cabecaAtiva->cord_y = novaY;
-            return;
-        }
-
-        No *ultimoSegmento = cobra->fim;
-
-        if (cobra->cabeca == 0) {
-            // SE A CABEÇA ATIVA É O INÍCIO, REMOVE O ÚLTIMO SEGMENTO E INSERE UM NOVO SEGMENTO NA CABEÇA
-            ultimoSegmento->ant->prox = NULL;
-            cobra->fim = ultimoSegmento->ant;
-
-            // ATUALIZA AS COORDENADAS DO NOVO SEGMENTO DA CABEÇA
-            ultimoSegmento->prox = cobra->inicio;
-            cobra->inicio->ant = ultimoSegmento;
-            ultimoSegmento->ant = NULL;
-            cobra->inicio = ultimoSegmento;
-            
-            ultimoSegmento->cord_x = novaX;
-            ultimoSegmento->cord_y = novaY;
-        } else {
-            // SE FOR 1, REMOVE O PRIMERIO SEGMENTO E INSERE UM NOVO SEGMENTO NO FIM
-            No *primeiroSegmento = cobra->inicio;
-            cobra->inicio = primeiroSegmento->prox;
-
-            //INSERE O PRIMEIRO SEGMENTO NO FIM DA COBRA
-            primeiroSegmento->ant = cobra->fim;
-            cobra->inicio->ant = NULL;
-            cobra->fim->prox = primeiroSegmento;
-            primeiroSegmento->prox = NULL;
-            cobra->fim = primeiroSegmento;
-
-            // ATUALIZA AS COORDENADAS DO NOVO SEGMENTO
-
-            primeiroSegmento->cord_x = novaX;
-            primeiroSegmento->cord_y = novaY;
-        }
     
+
+void moverCobra(Cobra *cobra, int novaX, int novaY, int crescer) {
+
+    if (cobra->inicio == NULL) {
+        return;
     }
+
+    if (crescer == 1) {
+
+        No *novoNo = malloc(sizeof(No));
+
+        if (novoNo == NULL) {
+            printf("Falha ao alocar memoria\n");
+            return;
+        }
+
+        novoNo->cord_x = novaX;
+        novoNo->cord_y = novaY;
+        novoNo->ant = NULL;
+        novoNo->prox = NULL;
+
+        if (cobra->cabeca == 0) {
+
+            novoNo->prox = cobra->inicio;
+            cobra->inicio->ant = novoNo;
+            cobra->inicio = novoNo;
+
+        } else {
+
+            novoNo->ant = cobra->fim;
+            cobra->fim->prox = novoNo;
+            cobra->fim = novoNo;
+        }
+
+        return;
+    }
+
+    if (cobra->inicio == cobra->fim) {
+
+        cobra->inicio->cord_x = novaX;
+        cobra->inicio->cord_y = novaY;
+
+        return;
+    }
+
+    if (cobra->cabeca == 0) {
+
+        No *cauda = cobra->fim;
+
+        cobra->fim = cauda->ant;
+        cobra->fim->prox = NULL;
+
+        cauda->ant = NULL;
+        cauda->prox = cobra->inicio;
+        cobra->inicio->ant = cauda;
+        cobra->inicio = cauda;
+
+        cauda->cord_x = novaX;
+        cauda->cord_y = novaY;
+
+    } else {
+
+        No *cauda = cobra->inicio;
+
+        cobra->inicio = cauda->prox;
+        cobra->inicio->ant = NULL;
+
+        cauda->prox = NULL;
+        cauda->ant = cobra->fim;
+        cobra->fim->prox = cauda;
+        cobra->fim = cauda;
+
+        cauda->cord_x = novaX;
+        cauda->cord_y = novaY;
+    }
+}
+
+
+
 
 // FUNCAO DE TESTE    
 void imprimirCobra(Cobra *cobra) {
@@ -142,41 +142,6 @@ void imprimirCobra(Cobra *cobra) {
 
         atual = atual->prox;
     }
-}
-
-void crescerCobra(Cobra *cobra, int cord_x, int cord_y) {
-    // INSERE UM NOVO SEGMENTO NA CABEÇA DA COBRA COM AS COORDENADAS ESPECIFICADAS
-    No *novoNo = malloc(sizeof(No));
-
-    if (novoNo == NULL) {
-        printf("Erro ao alocar memoria\n");
-        return;
-    }
-
-    // INICIALIZA OS VALORES DO NOVO NÓ
-    novoNo->prox = NULL;
-    novoNo->ant = NULL;
-    novoNo->cord_x = cord_x;
-    novoNo->cord_y = cord_y;
-
-
-
-    if (cobra->inicio == NULL) {
-        // SE A COBRA ESTÁ VAZIA, O NOVO NÓ SERÁ O INÍCIO E O FIM
-        cobra->inicio = novoNo;
-        cobra->fim = novoNo;
-    } else if (cobra->cabeca == 0) {
-        // SE A COBRA NÃO ESTÁ VAZIA, INSERE O NOVO NÓ NO INÍCIO DA LISTA
-        novoNo->prox = cobra->inicio;
-        cobra->inicio->ant = novoNo;
-        cobra->inicio = novoNo;
-    } else {
-        // SE A COBRA NÃO ESTÁ VAZIA, INSERE O NOVO NÓ NO FIM DA LISTA
-        novoNo->ant = cobra->fim;
-        cobra->fim->prox = novoNo;
-        cobra->fim = novoNo;
-    }
-
 }
 
 void inverterCabeca(Cobra *cobra) {
